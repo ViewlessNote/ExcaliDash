@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import type { DrawingSnapshotFull } from "../../api";
 import { HistoryPreviewCanvas } from "./HistoryPreviewCanvas";
 import { Excalidraw, MainMenu } from "@excalidraw/excalidraw";
@@ -21,6 +21,7 @@ import { ShareModal } from "../../components/ShareModal";
 import { UserAvatar as ProfileAvatar } from "../../components/UserAvatar";
 import type { UserIdentity } from "../../utils/identity";
 import { UIOptions, validateEmbeddableUrl } from "./shared";
+import { ExcaliMath } from "@excalimath/core";
 import type { Peer } from "./useEditorCollaboration";
 
 type EditorViewProps = {
@@ -128,7 +129,10 @@ const CollaboratorAvatar = ({
   );
 };
 
-export const EditorView: React.FC<EditorViewProps> = ({
+const EditorViewBase: React.FC<
+  EditorViewProps & { mathAPI: any }
+> = ({
+  mathAPI,
   id,
   accessLevel,
   autoHideEnabled,
@@ -357,6 +361,9 @@ export const EditorView: React.FC<EditorViewProps> = ({
           onPointerUpdate={onPointerUpdate}
           onLibraryChange={onLibraryChange}
           excalidrawAPI={onSetExcalidrawAPI}
+          renderTopRightUI={() =>
+            mathAPI ? <ExcaliMath excalidrawAPI={mathAPI} /> : null
+          }
           UIOptions={UIOptions}
           validateEmbeddable={validateEmbeddableUrl}
           viewModeEnabled={!canEdit || isHistoryOpen}
@@ -396,3 +403,17 @@ export const EditorView: React.FC<EditorViewProps> = ({
     </div>
   </div>
 );
+
+export const EditorView: React.FC<EditorViewProps> = (props) => {
+  const [mathAPI, setMathAPI] = useState<any>(null);
+  return (
+    <EditorViewBase
+      {...props}
+      mathAPI={mathAPI}
+      onSetExcalidrawAPI={(api) => {
+        setMathAPI(api);
+        props.onSetExcalidrawAPI(api);
+      }}
+    />
+  );
+};
