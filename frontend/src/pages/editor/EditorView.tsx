@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import type { DrawingSnapshotFull } from "../../api";
 import { HistoryPreviewCanvas } from "./HistoryPreviewCanvas";
 import { Excalidraw, MainMenu } from "@excalidraw/excalidraw";
@@ -22,6 +22,7 @@ import { UserAvatar as ProfileAvatar } from "../../components/UserAvatar";
 import type { UserIdentity } from "../../utils/identity";
 import { UIOptions, validateEmbeddableUrl } from "./shared";
 import { ExcaliMath } from "@excalimath/core";
+import { wrapExcalidrawApiForExcaliMath } from "./excaliMathApi";
 import type { Peer } from "./useEditorCollaboration";
 
 type EditorViewProps = {
@@ -405,7 +406,11 @@ const EditorViewBase: React.FC<
 );
 
 export const EditorView: React.FC<EditorViewProps> = (props) => {
-  const [mathAPI, setMathAPI] = useState<any>(null);
+  const [excalidrawAPI, setMathAPI] = useState<any>(null);
+  const mathAPI = useMemo(
+    () => wrapExcalidrawApiForExcaliMath(excalidrawAPI),
+    [excalidrawAPI],
+  );
   return (
     <EditorViewBase
       {...props}
